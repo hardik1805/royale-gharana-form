@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Royale Gharana — A Few Questions</title>
+<style>
+  :root{--plum:#3b1235;--plum2:#5a1d4f;--gold:#c9a24b;--gold-soft:#e8d6a8;--ink:#2a1320;--paper:#faf6f0;--card:#fff;--line:#e7dcc9;--green:#2e7d52;--grey:#8a7f86;--red:#a8324a}
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--paper);color:var(--ink);line-height:1.5;font-size:16px}
+  header{background:linear-gradient(135deg,var(--plum),var(--plum2));color:#fff;padding:26px 18px;text-align:center;border-bottom:4px solid var(--gold)}
+  header .crown{font-size:28px}
+  header h1{margin:6px 0 4px;font-size:20px;letter-spacing:.3px}
+  header p{margin:0;color:var(--gold-soft);font-size:13.5px}
+  main{max-width:640px;margin:0 auto;padding:16px 13px 32px}
+  .intro{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:16px;font-size:14.5px}
+  .intro b{color:var(--plum)}
+  .prog{position:sticky;top:0;background:var(--paper);padding:8px 0;font-size:12px;color:var(--grey);z-index:6;text-align:center;border-bottom:1px solid var(--line)}
+  h2{margin:22px 0 8px;color:var(--plum);font-size:16px;border-bottom:2px solid var(--gold-soft);padding-bottom:6px}
+  .crit{color:var(--red);font-weight:700;font-size:11px;border:1px solid var(--red);border-radius:10px;padding:1px 6px;margin-left:6px;vertical-align:middle}
+  .q{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 15px;margin:0 0 12px;box-shadow:0 1px 2px rgba(59,18,53,.04)}
+  .q .ask{font-weight:600;font-size:15px;margin-bottom:6px;display:block}
+  .q .sug{font-size:13.5px;color:var(--plum2);background:#fbf7ef;border-left:3px solid var(--gold);border-radius:6px;padding:7px 10px;margin:6px 0 10px}
+  .q .sug b{color:var(--plum)}
+  .ad{display:flex;gap:8px;margin-bottom:8px}
+  .ad label{flex:1;text-align:center;border:1.5px solid var(--line);border-radius:10px;padding:11px 6px;font-size:14px;cursor:pointer;background:#fdfbf7;user-select:none}
+  .ad label:hover{border-color:var(--gold)}
+  .ad input{display:none}
+  .ad input:checked+span{font-weight:700}
+  .ad label:has(input[value=agree]:checked){background:#eaf6ef;border-color:var(--green);color:var(--green)}
+  .ad label:has(input[value=diff]:checked){background:#fdeef1;border-color:var(--red);color:var(--red)}
+  textarea,input[type=text]{width:100%;border:1px solid var(--line);border-radius:8px;padding:10px 11px;font-size:15px;font-family:inherit;background:#fdfbf7;color:var(--ink)}
+  textarea{min-height:48px;resize:vertical}
+  textarea:focus,input:focus{outline:2px solid var(--gold-soft);border-color:var(--gold)}
+  .hint{font-size:12.5px;color:var(--grey);margin:2px 0 8px}
+  .foot{text-align:center;color:var(--grey);font-size:12px;margin-top:14px}
+  /* inline send block at bottom of form — always reachable, no fixed positioning */
+  .sendblock{background:#fff;border:2px solid var(--gold);border-radius:16px;padding:18px 16px;margin-top:20px;text-align:center}
+  .sendblock p{margin:0 0 12px;font-size:14px;color:var(--grey)}
+  .wabtn{display:block;background:#25d366;color:#fff;border:0;border-radius:24px;padding:16px;font-size:17px;font-weight:700;cursor:pointer;width:100%;text-decoration:none;box-shadow:0 2px 10px rgba(37,211,102,.35);-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+  .wabtn:hover{background:#1ebe5d}
+  .copybtn2{display:block;background:#fff;color:var(--plum);border:1.5px solid var(--gold);border-radius:24px;padding:13px;font-size:15px;font-weight:600;cursor:pointer;width:100%;margin-top:10px;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+  /* overlay for copy fallback */
+  #moverlay{display:none;position:fixed;inset:0;background:rgba(43,19,32,.92);z-index:99;padding:16px;flex-direction:column;align-items:stretch}
+  #mcard{background:#fff;border-radius:18px;flex:1;overflow:hidden;display:flex;flex-direction:column;padding:16px;gap:10px;max-height:100%}
+  #mcard .mtitle{color:var(--plum);font-weight:700;font-size:17px}
+  #mcard .mhint{font-size:13px;color:var(--grey);line-height:1.4}
+  #mtext{flex:1;resize:none;font-size:12px;border:1px solid var(--line);border-radius:8px;padding:10px;background:#fdfbf7;color:var(--ink);font-family:inherit;min-height:100px}
+  #copybtn{background:var(--plum);color:#fff;border:0;border-radius:24px;padding:14px;font-size:16px;font-weight:600;cursor:pointer;width:100%;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+  #emailbtn,#closebtn{background:#fff;color:var(--plum);border:1.5px solid var(--gold);border-radius:24px;padding:11px;font-size:15px;font-weight:600;cursor:pointer;width:100%;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+</style>
+</head>
+<body>
+<header>
+  <div class="crown">👑</div>
+  <h1>The Royale Gharana</h1>
+  <p>A few quick questions so we set up your assistant your way</p>
+</header>
+<main>
+  <div class="intro">Hi Devang 🙏 — to finish your WhatsApp &amp; Instagram booking assistant, please answer the questions below. <b>Each one shows what we'd suggest</b> — just tap <b>Agree</b>, or tap <b>Different</b> and type your answer. About <b>10–15 minutes</b>, all on your phone. When done, tap <b>Send my answers</b> at the bottom. Thank you! <span style="color:#a8324a">🔴 = most important.</span></div>
+
+  <form id="f">
+
+  <h2>1. Your prices</h2>
+  <div class="q" data-q="Arms price — both arms together or per single arm?" data-type="ad">
+    <span class="ask">Is the Arms price (No.1 £250 … No.5 £400) for <b>both arms together</b>, or per single arm? <span class="crit">🔴</span></span>
+    <div class="sug"><b>Suggestion:</b> it's the total for both arms as a pair.</div>
+    <div class="ad"><label><input type="radio" name="q1" value="agree"><span>✓ Agree</span></label><label><input type="radio" name="q1" value="diff"><span>✗ Different</span></label></div>
+    <input type="text" placeholder="If different, type the answer…">
+  </div>
+  <div class="q" data-q="Does the arms price include both sides (palm + back)?" data-type="ad">
+    <span class="ask">Does the arms price include <b>both sides</b> (palm + back of hands)?</span>
+    <div class="sug"><b>Suggestion:</b> yes, both sides included — no upcharge.</div>
+    <div class="ad"><label><input type="radio" name="q2" value="agree"><span>✓ Agree</span></label><label><input type="radio" name="q2" value="diff"><span>✗ Different</span></label></div>
+    <input type="text" placeholder="If different…">
+  </div>
+  <div class="q" data-q="Is the current price chart the single live one (retire the rest)?" data-type="ad">
+    <span class="ask">Is your current price chart the <b>one and only live chart</b> (we retire any older versions)? <span class="crit">🔴</span></span>
+    <div class="sug"><b>Suggestion:</b> yes — lock the current chart as the only one.</div>
+    <div class="ad"><label><input type="radio" name="q3" value="agree"><span>✓ Agree</span></label><label><input type="radio" name="q3" value="diff"><span>✗ Different</span></label></div>
+    <input type="text" placeholder="If there's another chart we should know…">
+  </div>
+  <div class="q" data-q="'Very simple feet free with Arms No.4/5' — standing rule or one-off?" data-type="ad">
+    <span class="ask">Is "very-simple feet <b>free</b> with Arms No.4/No.5" a standing rule, or a one-off gesture?</span>
+    <div class="sug"><b>Suggestion:</b> a one-off gesture (the agent won't offer it automatically) unless you say it's a standing rule.</div>
+    <div class="ad"><label><input type="radio" name="q4" value="agree"><span>✓ Agree</span></label><label><input type="radio" name="q4" value="diff"><span>✗ Different</span></label></div>
+    <input type="text" placeholder="If a standing rule — from which arm level?">
+  </div>
+  <div class="q" data-q="Tiny jobs (1-2 people, small mandala/initials) — per-hand price?" data-type="text">
+    <span class="ask">For tiny jobs (1–2 people, a small mandala or just initials), is there a <b>per-hand price</b>?</span>
+    <p class="hint">e.g. mandala £20/hand, initials £X — or leave blank if there's no small-job price.</p>
+    <input type="text" placeholder="Your small-job pricing…">
+  </div>
+  <div class="q" data-q="Incorporating a name / brand logo / deity / a real tattoo — free, charge, or no?" data-type="text">
+    <span class="ask">When a customer wants to add: a <b>name/initials</b>, a <b>brand logo</b> (e.g. Man Utd), a <b>deity</b> (e.g. Ganesh), or to cover a <b>real tattoo</b> — which are free, which cost extra (how much), which do we decline? <span class="crit">🔴</span></span>
+    <div class="sug"><b>Suggestion:</b> names free on No.4/5; deities a paid add-on; licensed logos declined; tattoo cover-in priced case-by-case by Hemmy.</div>
+    <input type="text" placeholder="Your call on each (or 'agree with suggestion')…">
+  </div>
+
+  <h2>2. Travel</h2>
+  <div class="q" data-q="Travel formula — per-mile rate; one-way or round-trip; full distance or beyond the free 15?" data-type="text">
+    <span class="ask">How is travel charged? <span class="crit">🔴</span></span>
+    <div class="sug"><b>Suggestion:</b> free within 15 miles, then <b>£0.50/mile</b>, charged on the <b>round trip</b>, only for the miles <b>beyond</b> the free 15.</div>
+    <input type="text" placeholder="Confirm, or give your rate / rules…">
+  </div>
+  <div class="q" data-q="London ULEZ/Congestion — do you pay it, is the car compliant, what £ to add?" data-type="text">
+    <span class="ask">For London jobs — do you pay the <b>Congestion/ULEZ</b> charge, is your car ULEZ-compliant, and what £ should we add? <span class="crit">🔴</span></span>
+    <input type="text" placeholder="e.g. car is compliant; add £15 congestion in-zone…">
+  </div>
+  <div class="q" data-q="Road tolls (Dartford etc.) — pass to customer?" data-type="ad">
+    <span class="ask">Road tolls (Dartford Crossing, tunnels) — pass them to the customer?</span>
+    <div class="sug"><b>Suggestion:</b> yes, pass at cost, shown as a line item.</div>
+    <div class="ad"><label><input type="radio" name="q9" value="agree"><span>✓ Agree</span></label><label><input type="radio" name="q9" value="diff"><span>✗ Different</span></label></div>
+    <input type="text" placeholder="If different…">
+  </div>
+  <div class="q" data-q="Very far jobs — escalate beyond ~5h drive? Scotland / Northern Ireland?" data-type="ad">
+    <span class="ask">For very far jobs (beyond ~5 hours' drive — Scotland, far North), should the assistant always <b>check with you</b> before quoting?</span>
+    <div class="sug"><b>Suggestion:</b> yes — escalate anything beyond ~5h; far regions always come to you.</div>
+    <div class="ad"><label><input type="radio" name="q10" value="agree"><span>✓ Agree</span></label><label><input type="radio" name="q10" value="diff"><span>✗ Different</span></label></div>
+    <input type="text" placeholder="And how do you handle Northern Ireland?">
+  </div>
+
+  <h2>3. Parties &amp; events</h2>
+  <div class="q" data-q="Party staffing constants — throughput, hands per guest, rounding, minimum hours" data-type="text">
+    <span class="ask">To quote a party, we need your numbers: <b>hands per hour per artist</b> (8 or 10?), <b>hands per guest</b> (1 or 2?), <b>round hours up?</b>, and <b>minimum hours per artist</b> — standalone vs added to a bride? <span class="crit">🔴</span></span>
+    <div class="sug"><b>Suggestion:</b> 8 hands/hr, both hands (×2), round up, minimum 3h standalone / 1h with a bridal.</div>
+    <input type="text" placeholder="Your numbers (or 'agree')…">
+  </div>
+  <div class="q" data-q="Party deposit — amount and refund rule?" data-type="ad">
+    <span class="ask">Party deposit — same idea as bridal?</span>
+    <div class="sug"><b>Suggestion:</b> £50, refundable on the same "≥2 weeks before" rule as bridal.</div>
+    <div class="ad"><label><input type="radio" name="q23" value="agree"><span>✓ Agree</span></label><label><input type="radio" name="q23" value="diff"><span>✗ Different</span></label></div>
+    <input type="text" placeholder="If different…">
+  </div>
+  <div class="q" data-q="Corporate / festival on-site events — accept? rate? PLI cert? prepay only?" data-type="text">
+    <span class="ask">Corporate / festival on-site henna (e.g. a Diwali office event) — do we take these, at what <b>rate</b> (same £50/hr or higher), and do you have <b>public liability insurance</b> + can we issue a <b>company VAT invoice</b>?</span>
+    <div class="sug"><b>Suggestion:</b> accept like a party but you confirm the rate; always prepay (no credit terms).</div>
+    <input type="text" placeholder="Your answer…">
+  </div>
+  <div class="q" data-q="Top-up / refresh between functions (nikkah→walima) — offered? price?" data-type="text">
+    <span class="ask">Do you offer a <b>top-up / refresh</b> between functions (e.g. nikkah → walima)? If yes, how is it priced?</span>
+    <input type="text" placeholder="Yes/No + price, or leave blank…">
+  </div>
+  <div class="q" data-q="Festival-rush groups (Eid/Diwali) — accept to a cap + cut-off date?" data-type="ad">
+    <span class="ask">Festival-rush group bookings (Eid/Diwali) — accept up to a capacity limit with a cut-off date?</span>
+    <div class="sug"><b>Suggestion:</b> yes, accept to a cap; escalate the big ones to you.</div>
+    <div class="ad"><label><input type="radio" name="q47" value="agree"><span>✓ Agree</span></label><label><input type="radio" name="q47" value="diff"><span>✗ Different</span></label></div>
+    <input type="text" placeholder="Any cap / cut-off you want…">
+  </div>
+
+  <h2>4. Deposits, payments &amp; refunds</h2>
+  <div class="q" data-q="Confirm deposit £100 = £50 non-refundable + £50 refundable if cancelled ≥2 weeks; update invoice wording" data-type="ad">
+    <span class="ask">Confirm the deposit: <b>£100</b> = £50 non-refundable + £50 refundable if cancelled 2+ weeks before. <span class="crit">🔴</span></span>
+    <div class="sug"><b>Suggestion:</b> yes — and we'll update your invoice (it currently says "fully non-refundable") to match.</div>
+    <div class="ad"><label><input type="radio" name="q73" value="agree"><span>✓ Agree</span></label><label><input type="radio" name="q73" value="diff"><span>✗ Different</span></label></div>
+    <input type="text" placeholder="If different…">
+  </div>
+  <div class="q" data-q="Discount authority — can the assistant ever give a discount? cap/%? or never?" data-type="text">
+    <span class="ask">When a customer asks for a discount — can the assistant ever give one on its own (and a max %/£), or should it <b>always check with you</b>? <span class="crit">🔴</span></span>
+    <div class="sug"><b>Suggestion:</b> never on its own — it holds the price and checks with you.</div>
+    <input type="text" placeholder="Your rule (e.g. 'never', or 'up to 5%')…">
+  </div>
+  <div class="q" data-q="Cash discount — standing waive-travel/£X, or always check with you?" data-type="ad">
+    <span class="ask">The little cash gesture you sometimes give (waive travel / £10–20 off) — may the assistant offer it on its own?</span>
+    <div class="sug"><b>Suggestion:</b> no — it checks with you; everything stays on the books with an invoice.</div>
+    <div class="ad"><label><input type="radio" name="q50" value="agree"><span>✓ Agree</span></label><label><input type="radio" name="q50" value="diff"><span>✗ Different</span></label></div>
+    <input type="text" placeholder="If different…">
+  </div>
+  <div class="q" data-q="Refund requested after the event date has passed — what's refundable?" data-type="ad">
+    <span class="ask">If a refund is asked for <b>after</b> the event date has passed (no-show), what's refundable?</span>
+    <div class="sug"><b>Suggestion:</b> nothing once the date has passed.</div>
+    <div class="ad"><label><input type="radio" name="q26" value="agree"><span>✓ Agree</span></label><label><input type="radio" name="q26" value="diff"><span>✗ Different</span></label></div>
+    <input type="text" placeholder="If different…">
+  </div>
+  <div class="q" data-q="Reschedule — deposit carries first move + fee after; limit; under-14-days?" data-type="text">
+    <span class="ask">On a reschedule (14+ days' notice) — does the £100 deposit carry over, how many times, and what about <b>under</b> 14 days' notice?</span>
+    <div class="sug"><b>Suggestion:</b> carries on the first move; a fee/fresh deposit after; under 14 days treated as a cancellation.</div>
+    <input type="text" placeholder="Your rule…">
+  </div>
+  <div class="q" data-q="Review-link: should the morning routine send a Google-review link for events with pending feedback? per-client off?" data-type="text">
+    <span class="ask">After an event we ask for feedback. Should we then send a <b>Google-review link</b> (and may you tell us "don't send a review link to this client")?</span>
+    <div class="sug"><b>Suggestion:</b> send the review link after positive feedback; you can switch it off per client.</div>
+    <input type="text" placeholder="Your preference…">
+  </div>
+
+  <h2>5. Cones</h2>
+  <div class="q" data-q="Confirm 0.3mm = fine, 0.5mm = bold" data-type="ad">
+    <span class="ask">Cone tips: <b>0.3 mm = fine</b>, <b>0.5 mm = bold/thicker</b> — correct?</span>
+    <div class="ad"><label><input type="radio" name="q32" value="agree"><span>✓ Agree</span></label><label><input type="radio" name="q32" value="diff"><span>✗ Different</span></label></div>
+    <input type="text" placeholder="If the other way round…">
+  </div>
+  <div class="q" data-q="£5 delivery to ALL UK incl Highlands/islands/NI? no-ship zones? courier + tracking?" data-type="text">
+    <span class="ask">Is <b>£5 delivery</b> the same to <b>all</b> of the UK (incl. Highlands, islands, Northern Ireland)? Any no-ship areas, and which <b>courier</b> (do customers get tracking)?</span>
+    <input type="text" placeholder="Your answer…">
+  </div>
+  <div class="q" data-q="Cone prices VAT-inclusive? auto-receipt or on request?" data-type="ad">
+    <span class="ask">Are £2/cone &amp; £5 delivery <b>VAT-inclusive</b>, and do we email a receipt automatically or only on request?</span>
+    <div class="sug"><b>Suggestion:</b> VAT-inclusive; receipt on request.</div>
+    <div class="ad"><label><input type="radio" name="q33" value="agree"><span>✓ Agree</span></label><label><input type="radio" name="q33" value="diff"><span>✗ Different</span></label></div>
+    <input type="text" placeholder="If different…">
+  </div>
+  <div class="q" data-q="Cone wholesale/trade discount, or always flat £2?" data-type="ad">
+    <span class="ask">Is £2/cone ever discounted for a trade/wholesale buyer (e.g. a salon ordering 200/month), or always flat £2?</span>
+    <div class="sug"><b>Suggestion:</b> flat £2; the assistant passes genuine wholesale enquiries to you.</div>
+    <div class="ad"><label><input type="radio" name="q34" value="agree"><span>✓ Agree</span></label><label><input type="radio" name="q34" value="diff"><span>✗ Different</span></label></div>
+    <input type="text" placeholder="If you'd offer a trade price…">
+  </div>
+  <div class="q" data-q="Damaged/lost cone parcel — policy?" data-type="ad">
+    <span class="ask">If a cone parcel is <b>damaged or lost</b> in the post, what should we do?</span>
+    <div class="sug"><b>Suggestion:</b> resend free or refund.</div>
+    <div class="ad"><label><input type="radio" name="q30" value="agree"><span>✓ Agree</span></label><label><input type="radio" name="q30" value="diff"><span>✗ Different</span></label></div>
+    <input type="text" placeholder="If different…">
+  </div>
+  <div class="q" data-q="Who makes & posts the cones?" data-type="text">
+    <span class="ask">Who actually <b>makes &amp; posts</b> the cones (so we know when delivery must pause, e.g. when you're away)?</span>
+    <input type="text" placeholder="e.g. Hemmy; or a team member…">
+  </div>
+
+  <h2>6. Your team &amp; other services</h2>
+  <div class="q" data-q="Full artist roster + each one's area + where their availability lives" data-type="text">
+    <span class="ask">Who is your <b>full artist team</b> (names), roughly what <b>areas</b> each covers, and where does each artist's <b>availability/calendar</b> live so the assistant can check who's free? <span class="crit">🔴</span></span>
+    <input type="text" placeholder="List the artists + areas + how we see their availability…">
+  </div>
+  <div class="q" data-q="Can Nisa be offered for bridal? script when bride insists on Hemmy" data-type="ad">
+    <span class="ask">Can <b>Nisa</b> be offered for <b>bridal</b> too (your real chats show her doing bridal)?</span>
+    <div class="sug"><b>Suggestion:</b> yes, where suitable; if a bride insists on Hemmy and she's booked, we offer Nisa or an alternative date and confirm with you.</div>
+    <div class="ad"><label><input type="radio" name="q41" value="agree"><span>✓ Agree</span></label><label><input type="radio" name="q41" value="diff"><span>✗ Different</span></label></div>
+    <input type="text" placeholder="If different…">
+  </div>
+  <div class="q" data-q="Makeup / hair (Rinku) — quote, pass to you, or not offered? prices if bookable" data-type="text">
+    <span class="ask">Makeup &amp; hair (Rinku) — should the assistant <b>quote &amp; book</b> it, just <b>pass</b> the enquiry to you, or not offer it? If bookable, what are the packages/prices and does Rinku travel?</span>
+    <div class="sug"><b>Suggestion:</b> pass to you for now.</div>
+    <input type="text" placeholder="Your answer…">
+  </div>
+  <div class="q" data-q="Patch-test policy — free cone if book / £10 if not / Aylesbury visit; who delivers; postage?" data-type="text">
+    <span class="ask">Patch test — is it: a <b>free cone</b> if they book / <b>£10</b> if they don't / or a visit to Aylesbury? Who sends it and is postage charged?</span>
+    <input type="text" placeholder="Confirm or adjust…">
+  </div>
+  <div class="q" data-q="Welcome package + trial cone after deposit — real? who posts it?" data-type="text">
+    <span class="ask">Does every bride really get a posted <b>welcome package + trial cone</b> after the deposit, and who posts it? (We won't promise it unless it's real.)</span>
+    <input type="text" placeholder="Yes/No + who…">
+  </div>
+
+  <h2>7. Trust, safety &amp; your business details</h2>
+  <div class="q" data-q="Allergy/eczema wording — approve safe script; veto organic/no-chemical/safe-for-eczema/hypoallergenic claims" data-type="text">
+    <span class="ask">What may we say about safety/allergies? Please <b>approve safe wording</b> and tell us which phrases to <b>never</b> use (e.g. "organic", "no chemicals", "safe for eczema", "hypoallergenic", "you won't react"). <span class="crit">🔴</span></span>
+    <div class="sug"><b>Suggestion:</b> only "we use natural henna, never black henna/PPD" + "offer a patch test / check with your GP"; avoid all the rest.</div>
+    <input type="text" placeholder="Your approved wording / vetoes…">
+  </div>
+  <div class="q" data-q="Product claims sign-off (organic / natural / no-chemicals / stain 'guarantee')" data-type="text">
+    <span class="ask">Which product claims are true &amp; OK to state — "100% organic / natural / no chemicals", a "dark-red stain guarantee", cone shelf-life?</span>
+    <div class="sug"><b>Suggestion:</b> a conservative ingredient line; never the word "guarantee".</div>
+    <input type="text" placeholder="What we may say…">
+  </div>
+  <div class="q" data-q="Under-18s — parent/guardian must contract & pay; minimum age; ask proactively on age cue?" data-type="ad">
+    <span class="ask">Under-18s: confirm a <b>parent/guardian must book &amp; pay</b> (the assistant won't take a minor's deposit/details), and it should ask politely if it spots an age cue. <span class="crit">🔴</span></span>
+    <div class="sug"><b>Suggestion:</b> yes — parent/guardian contracts &amp; pays; minimum age to discuss?</div>
+    <div class="ad"><label><input type="radio" name="q64" value="agree"><span>✓ Agree</span></label><label><input type="radio" name="q64" value="diff"><span>✗ Different</span></label></div>
+    <input type="text" placeholder="Any minimum age / notes…">
+  </div>
+  <div class="q" data-q="VAT — registered & charging VAT? VAT number? which entity bills? prices VAT-inclusive?" data-type="text">
+    <span class="ask">Are you <b>VAT-registered and charging VAT</b>? If yes: your <b>VAT number</b>, which company bills customers (the UK "The Royale Gharana Limited"?), and are the prices VAT-inclusive? <span class="crit">🔴</span> <span class="hint">(your current invoice says "this is not a tax invoice", so we want to be sure)</span></span>
+    <input type="text" placeholder="Your answer…">
+  </div>
+  <div class="q" data-q="Compliance assets — Privacy Policy/AI-disclosure URL, data contact, retention, T&C link, Google review link" data-type="text">
+    <span class="ask">Please supply (needed to go live): your <b>Google review link</b>, a <b>Terms &amp; a Privacy Policy</b> we can publish (we'll base them on your invoice terms), and who handles a "what data do you have on me / delete my data" request. <span class="crit">🔴</span></span>
+    <input type="text" placeholder="Links + who handles data requests (or 'agency please draft')…">
+  </div>
+  <div class="q" data-q="Anything else we should know about how you like to work?" data-type="text">
+    <span class="ask">Anything else about how you like to run things?</span>
+    <input type="text" placeholder="Optional…">
+  </div>
+
+
+  <h2>8. Design reference photos 📸</h2>
+  <p style="font-size:13.5px;color:var(--grey);margin:0 0 12px">These photos do two jobs: (1) when a customer asks <em>"can I see what Arms No.3 looks like?"</em> the agent sends the matching photo; (2) when a customer sends their own photo asking for a price, the agent compares it against yours to identify the level. <b>Without these the agent can't price from a photo.</b></p>
+
+  <div class="q" data-q="Arms photos — one per level (No.1–5) sent to Hardik on WhatsApp?" data-type="ad">
+    <span class="ask">Will you send <b>one clear example photo per Arms level</b> (No.1 through No.5) to Hardik on WhatsApp, labelled "Arms No.1", "Arms No.2" etc.? <span class="crit">🔴</span></span>
+    <div class="sug"><b>What the agent does with them:</b> a customer asks "how much for this?" → agent compares their photo to your Arms No.1–5 examples → identifies the closest level → sends your example back to confirm → quotes the price. Also used when a customer asks "can I see an example of No.3?"</div>
+    <div class="ad"><label><input type="radio" name="qp1" value="agree"><span>✓ Yes, I'll send them</span></label><label><input type="radio" name="qp1" value="diff"><span>✗ Something different</span></label></div>
+    <input type="text" placeholder="If different (e.g. already sent, or can't do all 5)…">
+  </div>
+
+  <div class="q" data-q="Feet photos — one per tier+level (Very Simple 1-2, Simple Elegance 1-3, Full Royal 1-4) sent to Hardik?" data-type="ad">
+    <span class="ask">Will you send <b>one photo per feet tier and level</b> — Very Simple (No.1–2), Simple Elegance (No.1–3), Full Royal (No.1–4) — labelled clearly? <span class="crit">🔴</span></span>
+    <div class="sug"><b>Why it matters:</b> feet tier is the hardest thing to price from a customer photo — "full feet" could be Very Simple No.2 (£80) or Full Royal No.4 (£300). Your reference photos let the agent map it correctly instead of guessing.</div>
+    <div class="ad"><label><input type="radio" name="qp2" value="agree"><span>✓ Yes, I'll send them</span></label><label><input type="radio" name="qp2" value="diff"><span>✗ Something different</span></label></div>
+    <input type="text" placeholder="If different…">
+  </div>
+
+  <div class="q" data-q="Any signature / named styles with their own photo? (e.g. 'the peacock', 'the lattice')" data-type="text">
+    <span class="ask">Do you have any <b>named or signature styles</b> that customers regularly ask for by name (e.g. "the peacock sleeve", "the lattice top")? If yes, send a photo of each with the name.</span>
+    <div class="sug"><b>Suggestion:</b> if customers regularly say "I want the one you posted with the flowers" — give it a label and send the photo so the agent can recognise and quote it by name.</div>
+    <input type="text" placeholder="List any named styles (or 'none, they just say No.X')…">
+  </div>
+
+  <div class="q" data-q="When agent recognises a customer's photo — what should it say back to confirm?" data-type="ad">
+    <span class="ask">When the agent spots a design level from a customer's photo, should it <b>confirm with the customer before quoting</b>?</span>
+    <div class="sug"><b>Suggestion:</b> yes — agent says <em>"This looks like Arms No.3 to me 🌿 — does that sound right? That's £300 for both arms. Would you like to add feet too?"</em> — always confirms before committing to a price.</div>
+    <div class="ad"><label><input type="radio" name="qp3" value="agree"><span>✓ Agree</span></label><label><input type="radio" name="qp3" value="diff"><span>✗ Different</span></label></div>
+    <input type="text" placeholder="If you'd prefer a different confirmation approach…">
+  </div>
+
+  </form>
+
+  <!-- Inline send block — always visible, no fixed positioning, works in every WebView -->
+  <div class="sendblock">
+    <p>Done? Tap below to send your answers to Hardik on WhatsApp.</p>
+    <a id="wabtn" href="#" class="wabtn" target="_blank" rel="noopener" onclick="doSend()">💬 Send on WhatsApp</a>
+    <button class="copybtn2" onclick="doCopy()">📋 Copy answers instead</button>
+  </div>
+
+  <p class="foot">The Royale Gharana Limited · thank you for your time 💛</p>
+</main>
+
+<!-- Fallback copy overlay (if WhatsApp not installed) -->
+<div id="moverlay">
+  <div id="mcard">
+    <div class="mtitle">📋 Your answers — copy &amp; paste to Hardik</div>
+    <div class="mhint">Tap the text below → <b>Select All</b> → <b>Copy</b> → open WhatsApp → paste to Hardik.</div>
+    <textarea id="mtext" readonly></textarea>
+    <button id="copybtn" onclick="copyAnswers()">📋 Copy all</button>
+    <button id="emailbtn" onclick="emailAnswers()">✉️ Email to Hardik</button>
+    <button id="closebtn" onclick="document.getElementById('moverlay').style.display='none'">✕ Close</button>
+  </div>
+</div>
+
+
+<script>
+function _c(){return document.querySelectorAll('#f input, #f textarea')}
+var _saveTimer;
+function saveDraft(){
+  clearTimeout(_saveTimer);
+  _saveTimer=setTimeout(function(){
+    try{var d={};_c().forEach(function(el,i){d['k'+i]=(el.type==='radio'||el.type==='checkbox')?el.checked:el.value});localStorage.setItem('rg_devang_v2',JSON.stringify(d))}catch(e){}
+  },300);
+}
+function restoreDraft(){try{var raw=localStorage.getItem('rg_devang_v2');if(!raw)return;var d=JSON.parse(raw);_c().forEach(function(el,i){if(!(('k'+i)in d))return;if(el.type==='radio'||el.type==='checkbox')el.checked=d['k'+i];else el.value=d['k'+i]})}catch(e){}}
+// Hardik's WhatsApp number in full international format, digits only, no + or spaces.
+// e.g. UK 07123 456789  ->  '447123456789'. Leave '' to let the user pick a contact.
+var WA_NUMBER='447771189728';
+function updateWaLink(){
+  var url='https://wa.me/'+WA_NUMBER+'?text='+encodeURIComponent(buildText());
+  var a=document.getElementById('wabtn');
+  if(a) a.href=url;
+}
+function onChange(){saveDraft();updateWaLink();}
+document.addEventListener('input',onChange);document.addEventListener('change',onChange);
+window.addEventListener('load',function(){restoreDraft();updateWaLink();});
+
+function buildText(){
+  var out="THE ROYALE GHARANA — Devang's answers\n\n";
+  document.querySelectorAll('[data-q]').forEach(function(el){
+    var q=el.getAttribute('data-q'),type=el.getAttribute('data-type'),a='';
+    var txt=el.querySelector('input[type=text],textarea');
+    var tv=txt&&txt.value.trim()?txt.value.trim():'';
+    if(type==='ad'){
+      var r=el.querySelector('input[type=radio]:checked');
+      if(r&&r.value==='agree') a='AGREE'+(tv?' — '+tv:'');
+      else if(r&&r.value==='diff') a='DIFFERENT — '+(tv||'(no note)');
+      else a='(not answered)';
+    }else{a=tv||'(blank)';}
+    out+='• '+q+'\n   → '+a+'\n\n';
+  });
+  return out;
+}
+
+// The Send button is a REAL native link (href kept fresh by updateWaLink()).
+// This onclick just guarantees the href reflects the very latest answers,
+// then lets the browser follow the link natively — most robust across webviews.
+function doSend(){updateWaLink();return true;}
+
+// Fallback: show copy overlay
+function doCopy(){
+  var text=buildText();
+  document.getElementById('mtext').value=text;
+  document.getElementById('copybtn').textContent='📋 Copy all';
+  document.getElementById('moverlay').style.display='flex';
+}
+function copyAnswers(){
+  var t=document.getElementById('mtext').value;
+  var btn=document.getElementById('copybtn');
+  function ok(){btn.textContent='✓ Copied — paste into WhatsApp!';}
+  if(navigator.clipboard){navigator.clipboard.writeText(t).then(ok).catch(function(){sel();});}
+  else{sel();}
+  function sel(){var el=document.getElementById('mtext');el.select();try{document.execCommand('copy');ok();}catch(e){btn.textContent='Select the text above and copy manually';}}
+}
+function emailAnswers(){
+  var b=encodeURIComponent(document.getElementById('mtext').value);
+  window.location.href='mailto:hardikg.dev@gmail.com?subject='+encodeURIComponent('Royale Gharana — my answers')+'&body='+b;
+}
+</script>
+</body>
+</html>
