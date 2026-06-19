@@ -49,7 +49,11 @@
   #mtext{flex:1;resize:none;font-size:12px;border:1px solid var(--line);border-radius:8px;padding:10px;background:#fdfbf7;color:var(--ink);font-family:inherit;min-height:100px}
   #copybtn{background:var(--plum);color:#fff;border:0;border-radius:24px;padding:14px;font-size:16px;font-weight:600;cursor:pointer;width:100%;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
   #emailbtn,#closebtn{background:#fff;color:var(--plum);border:1.5px solid var(--gold);border-radius:24px;padding:11px;font-size:15px;font-weight:600;cursor:pointer;width:100%;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+  .pdfbtn{display:block;background:var(--plum);color:#fff;border:0;border-radius:24px;padding:16px;font-size:17px;font-weight:700;cursor:pointer;width:100%;box-shadow:0 2px 10px rgba(59,18,53,.3);-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+  .pdfbtn:hover{background:var(--plum2)}
+  .orline{font-size:12.5px;color:var(--grey);margin:12px 0 8px}
 </style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 </head>
 <body>
 <header>
@@ -305,11 +309,14 @@
 
   </form>
 
-  <!-- Inline send block — always visible, no fixed positioning, works in every WebView -->
+  <!-- Inline send block — always visible, no fixed positioning -->
   <div class="sendblock">
-    <p>Done? Tap below to send your answers to Hardik on WhatsApp.</p>
-    <a id="wabtn" href="#" class="wabtn" target="_blank" rel="noopener" onclick="doSend()">💬 Send on WhatsApp</a>
-    <button class="copybtn2" onclick="doCopy()">📋 Copy answers instead</button>
+    <p>Done? Tap below to send your answers to Hardik.</p>
+    <button type="button" class="pdfbtn" onclick="sendPDF()">📄 Send my answers (PDF)</button>
+    <div id="pdfstatus" style="font-size:13px;color:var(--plum);font-weight:600;margin-top:8px;min-height:18px"></div>
+    <div class="orline">— or —</div>
+    <a id="wabtn" href="#" class="wabtn" target="_blank" rel="noopener" onclick="doSend()">💬 Send as WhatsApp message</a>
+    <button type="button" class="copybtn2" onclick="doCopy()">📋 Copy answers instead</button>
   </div>
 
   <p class="foot">The Royale Gharana Limited · thank you for your time 💛</p>
@@ -367,10 +374,64 @@ function buildText(){
   return out;
 }
 
-// The Send button is a REAL native link (href kept fresh by updateWaLink()).
-// This onclick just guarantees the href reflects the very latest answers,
-// then lets the browser follow the link natively — most robust across webviews.
+// The WhatsApp text button is a REAL native link (href kept fresh by updateWaLink()).
 function doSend(){updateWaLink();return true;}
+
+// Build a nicely formatted PDF of the answers and return the jsPDF doc.
+function buildPDFDoc(){
+  var doc=new window.jspdf.jsPDF({unit:'mm',format:'a4'});
+  var pw=doc.internal.pageSize.getWidth()-20, y=15, lh=5.5;
+  doc.setFontSize(14);doc.setTextColor(59,18,53);
+  doc.text('The Royale Gharana — Devang\'s Answers',10,y);y+=lh*2.5;
+  doc.setFontSize(9);
+  document.querySelectorAll('[data-q]').forEach(function(el){
+    var q=el.getAttribute('data-q'),type=el.getAttribute('data-type'),a='';
+    var txt=el.querySelector('input[type=text],textarea');
+    var tv=txt&&txt.value.trim()?txt.value.trim():'';
+    if(type==='ad'){
+      var r=el.querySelector('input[type=radio]:checked');
+      if(r&&r.value==='agree') a='AGREE'+(tv?' — '+tv:'');
+      else if(r&&r.value==='diff') a='DIFFERENT — '+(tv||'(no note)');
+      else a='(not answered)';
+    }else{a=tv||'(blank)';}
+    // question (bold plum), wrapped
+    doc.setFont(undefined,'bold');doc.setTextColor(59,18,53);
+    doc.splitTextToSize('• '+q,pw).forEach(function(p){if(y>285){doc.addPage();y=15;}doc.text(p,10,y);y+=lh;});
+    // answer (green) or grey if blank
+    var blank=(a==='(blank)'||a==='(not answered)');
+    doc.setFont(undefined,'normal');doc.setTextColor(blank?150:46,blank?150:125,blank?150:82);
+    doc.splitTextToSize('   → '+a,pw).forEach(function(p){if(y>285){doc.addPage();y=15;}doc.text(p,13,y);y+=lh;});
+    y+=2;
+  });
+  return doc;
+}
+
+// Primary: generate the PDF and share it (mobile → share sheet → WhatsApp; desktop → download)
+async function sendPDF(){
+  var status=document.getElementById('pdfstatus');
+  if(!window.jspdf){status.textContent='Couldn\'t build the PDF — use the WhatsApp message button below.';return;}
+  status.textContent='Building your PDF…';
+  try{
+    var doc=buildPDFDoc();
+    var blob=doc.output('blob');
+    var file=new File([blob],'Royale_Gharana_Devang_Answers.pdf',{type:'application/pdf'});
+    if(navigator.canShare&&navigator.canShare({files:[file]})){
+      try{
+        await navigator.share({title:'The Royale Gharana — Devang\'s answers',text:'Devang\'s answers for The Royale Gharana assistant.',files:[file]});
+        status.textContent='✓ Shared — thank you!';
+        try{localStorage.removeItem('rg_devang_v2')}catch(e){}
+      }catch(e){
+        if(e.name!=='AbortError'){doc.save('Royale_Gharana_Devang_Answers.pdf');status.textContent='✓ PDF saved — please send it to Hardik.';}
+        else{status.textContent='';}
+      }
+    }else{
+      doc.save('Royale_Gharana_Devang_Answers.pdf');
+      status.textContent='✓ PDF downloaded — please send it to Hardik.';
+    }
+  }catch(err){
+    status.textContent='Couldn\'t build the PDF — use the WhatsApp message button below.';
+  }
+}
 
 // Fallback: show copy overlay
 function doCopy(){
