@@ -311,28 +311,14 @@
 
   <!-- Inline send block — always visible, no fixed positioning -->
   <div class="sendblock">
-    <p>Done? Tap below to send your answers to Hardik.</p>
+    <p>Done? Tap below to send your answers to Hardik as a PDF.</p>
     <button type="button" class="pdfbtn" onclick="sendPDF()">📄 Send my answers (PDF)</button>
     <div id="pdfstatus" style="font-size:13px;color:var(--plum);font-weight:600;margin-top:8px;min-height:18px"></div>
-    <div class="orline">— or —</div>
-    <a id="wabtn" href="#" class="wabtn" target="_blank" rel="noopener" onclick="doSend()">💬 Send as WhatsApp message</a>
-    <button type="button" class="copybtn2" onclick="doCopy()">📋 Copy answers instead</button>
   </div>
 
   <p class="foot">The Royale Gharana Limited · thank you for your time 💛</p>
 </main>
 
-<!-- Fallback copy overlay (if WhatsApp not installed) -->
-<div id="moverlay">
-  <div id="mcard">
-    <div class="mtitle">📋 Your answers — copy &amp; paste to Hardik</div>
-    <div class="mhint">Tap the text below → <b>Select All</b> → <b>Copy</b> → open WhatsApp → paste to Hardik.</div>
-    <textarea id="mtext" readonly></textarea>
-    <button id="copybtn" onclick="copyAnswers()">📋 Copy all</button>
-    <button id="emailbtn" onclick="emailAnswers()">✉️ Email to Hardik</button>
-    <button id="closebtn" onclick="document.getElementById('moverlay').style.display='none'">✕ Close</button>
-  </div>
-</div>
 
 
 <script>
@@ -345,37 +331,8 @@ function saveDraft(){
   },300);
 }
 function restoreDraft(){try{var raw=localStorage.getItem('rg_devang_v2');if(!raw)return;var d=JSON.parse(raw);_c().forEach(function(el,i){if(!(('k'+i)in d))return;if(el.type==='radio'||el.type==='checkbox')el.checked=d['k'+i];else el.value=d['k'+i]})}catch(e){}}
-// Hardik's WhatsApp number in full international format, digits only, no + or spaces.
-// e.g. UK 07123 456789  ->  '447123456789'. Leave '' to let the user pick a contact.
-var WA_NUMBER='447771189728';
-function updateWaLink(){
-  var url='https://wa.me/'+WA_NUMBER+'?text='+encodeURIComponent(buildText());
-  var a=document.getElementById('wabtn');
-  if(a) a.href=url;
-}
-function onChange(){saveDraft();updateWaLink();}
-document.addEventListener('input',onChange);document.addEventListener('change',onChange);
-window.addEventListener('load',function(){restoreDraft();updateWaLink();});
-
-function buildText(){
-  var out="THE ROYALE GHARANA — Devang's answers\n\n";
-  document.querySelectorAll('[data-q]').forEach(function(el){
-    var q=el.getAttribute('data-q'),type=el.getAttribute('data-type'),a='';
-    var txt=el.querySelector('input[type=text],textarea');
-    var tv=txt&&txt.value.trim()?txt.value.trim():'';
-    if(type==='ad'){
-      var r=el.querySelector('input[type=radio]:checked');
-      if(r&&r.value==='agree') a='AGREE'+(tv?' — '+tv:'');
-      else if(r&&r.value==='diff') a='DIFFERENT — '+(tv||'(no note)');
-      else a='(not answered)';
-    }else{a=tv||'(blank)';}
-    out+='• '+q+'\n   → '+a+'\n\n';
-  });
-  return out;
-}
-
-// The WhatsApp text button is a REAL native link (href kept fresh by updateWaLink()).
-function doSend(){updateWaLink();return true;}
+document.addEventListener('input',saveDraft);document.addEventListener('change',saveDraft);
+window.addEventListener('load',restoreDraft);
 
 // Build a nicely formatted PDF of the answers and return the jsPDF doc.
 function buildPDFDoc(){
@@ -409,7 +366,7 @@ function buildPDFDoc(){
 // Primary: generate the PDF and share it (mobile → share sheet → WhatsApp; desktop → download)
 async function sendPDF(){
   var status=document.getElementById('pdfstatus');
-  if(!window.jspdf){status.textContent='Couldn\'t build the PDF — use the WhatsApp message button below.';return;}
+  if(!window.jspdf){status.textContent='Couldn\'t build the PDF — please check your connection and try again.';return;}
   status.textContent='Building your PDF…';
   try{
     var doc=buildPDFDoc();
@@ -429,28 +386,8 @@ async function sendPDF(){
       status.textContent='✓ PDF downloaded — please send it to Hardik.';
     }
   }catch(err){
-    status.textContent='Couldn\'t build the PDF — use the WhatsApp message button below.';
+    status.textContent='Couldn\'t build the PDF — please try again.';
   }
-}
-
-// Fallback: show copy overlay
-function doCopy(){
-  var text=buildText();
-  document.getElementById('mtext').value=text;
-  document.getElementById('copybtn').textContent='📋 Copy all';
-  document.getElementById('moverlay').style.display='flex';
-}
-function copyAnswers(){
-  var t=document.getElementById('mtext').value;
-  var btn=document.getElementById('copybtn');
-  function ok(){btn.textContent='✓ Copied — paste into WhatsApp!';}
-  if(navigator.clipboard){navigator.clipboard.writeText(t).then(ok).catch(function(){sel();});}
-  else{sel();}
-  function sel(){var el=document.getElementById('mtext');el.select();try{document.execCommand('copy');ok();}catch(e){btn.textContent='Select the text above and copy manually';}}
-}
-function emailAnswers(){
-  var b=encodeURIComponent(document.getElementById('mtext').value);
-  window.location.href='mailto:hardikg.dev@gmail.com?subject='+encodeURIComponent('Royale Gharana — my answers')+'&body='+b;
 }
 </script>
 </body>
